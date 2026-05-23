@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catch the Vibe</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: #ffe6e6;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  #message-board {
+    position: absolute;
+    top: 20%;
+    width: 100%;
+    text-align: center;
+    font-size: 32px;
+    font-weight: bold;
+    color: #ff4d79;
+    pointer-events: none;
+    z-index: 10;
+    transition: all 0.3s ease;
+  }
+
+  .btn {
+    position: absolute;
+    padding: 15px 30px;
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  }
+
+  .btn:active {
+    transform: scale(0.95) !important;
+    animation: none !important; /* Stop animation temporarily on click */
+  }
+
+  /* --- Pulsing Animation for Positive Buttons --- */
+  @keyframes gentlePulse {
+    0% {
+      transform: scale(1);
+      box-shadow: 0 4px 15px rgba(255, 154, 158, 0.4);
+    }
+    50% {
+      transform: scale(1.08);
+      box-shadow: 0 8px 25px rgba(255, 154, 158, 0.8);
+    }
+    100% {
+      transform: scale(1);
+      box-shadow: 0 4px 15px rgba(255, 154, 158, 0.4);
+    }
+  }
+
+  .positive {
+    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+    color: #d10047;
+    animation: gentlePulse 2s infinite ease-in-out; 
+  }
+
+  .positive:hover {
+    animation: none;
+    transform: scale(1.1);
+    box-shadow: 0 8px 25px rgba(255, 154, 158, 1);
+    transition: all 0.2s ease;
+  }
+
+  .negative {
+    background: linear-gradient(135deg, #8e9eab 0%, #eef2f3 100%);
+    color: #333;
+    transition: top 0.2s ease, left 0.2s ease;
+  }
+
+  /* --- NEW: Restart Button Styles --- */
+  .restart-btn {
+    position: absolute;
+    display: none; /* Hidden by default */
+    top: 35%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 15px 40px;
+    font-size: 20px;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+    background: #fff;
+    color: #ff4d79;
+    border: 3px solid #ff4d79;
+    box-shadow: 0 4px 15px rgba(255, 77, 121, 0.3);
+    z-index: 20;
+    transition: all 0.2s ease;
+  }
+
+  .restart-btn:hover {
+    background: #ff4d79;
+    color: #fff;
+  }
+
+  .restart-btn:active {
+    transform: translateX(-50%) scale(0.95);
+  }
+
+  /* Emoji Animation Styles */
+  .floating-emoji {
+    position: absolute;
+    font-size: 28px;
+    pointer-events: none;
+    z-index: 50;
+    animation: floatUp 1s ease-out forwards;
+  }
+
+  @keyframes floatUp {
+    0% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-60px) scale(1.5);
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="container">
+  <div id="message-board">Catch the positive vibes with Halkawt & Sama (Tom & Jerry)! ✨</div>
+
+  <button class="btn positive" id="loveBtn" onclick="win(event, '🥰')">You are the best 🥰</button>
+  <button class="btn positive" id="likeBtn" onclick="win(event, '😊')">I can't never be angry with you 😊</button>
+  
+  <button class="btn negative" id="hateBtn" onmouseover="runAway(this, event)">I am angry with you</button>
+  <button class="btn negative" id="dontWantBtn" onmouseover="runAway(this, event)">Don't kill me please</button>
+
+  <button class="restart-btn" id="restartBtn" onclick="restart()">Play Again 🔄</button>
+</div>
+
+<script>
+  const buttons = [
+    { id: 'loveBtn', left: '35%', top: '45%' },
+    { id: 'likeBtn', left: '55%', top: '45%' },
+    { id: 'hateBtn', left: '35%', top: '60%' },
+    { id: 'dontWantBtn', left: '55%', top: '60%' }
+  ];
+
+  function setupButtons() {
+    buttons.forEach(pos => {
+      const btn = document.getElementById(pos.id);
+      btn.style.display = 'block'; // Make sure they are visible
+      btn.style.left = pos.left;
+      btn.style.top = pos.top;
+    });
+  }
+
+  // Initialize the game
+  setupButtons();
+
+  function spawnEmoji(event, emojiCharacter) {
+    const emoji = document.createElement('div');
+    emoji.innerText = emojiCharacter;
+    emoji.className = 'floating-emoji';
+    
+    emoji.style.left = (event.clientX - 14) + 'px';
+    emoji.style.top = (event.clientY - 14) + 'px';
+    
+    document.body.appendChild(emoji);
+
+    setTimeout(() => {
+      emoji.remove();
+    }, 1000);
+  }
+
+  function runAway(btn, event) {
+    spawnEmoji(event, '😡');
+
+    const maxLeft = window.innerWidth - btn.offsetWidth - 20;
+    const maxTop = window.innerHeight - btn.offsetHeight - 20;
+
+    const randomLeft = Math.floor(Math.random() * maxLeft);
+    const randomTop = Math.floor(Math.random() * maxTop);
+
+    btn.style.left = randomLeft + 'px';
+    btn.style.top = randomTop + 'px';
+  }
+
+  function win(event, emojiCharacter) {
+    spawnEmoji(event, emojiCharacter);
+
+    const msg = document.getElementById('message-board');
+    msg.innerHTML = "You are right! Positive vibes caught! 💖🎉";
+    msg.style.transform = "scale(1.2)";
+    msg.style.color = "#d10047";
+    
+    // Hide all the game buttons
+    document.getElementById('loveBtn').style.display = 'none';
+    document.getElementById('likeBtn').style.display = 'none';
+    document.getElementById('hateBtn').style.display = 'none';
+    document.getElementById('dontWantBtn').style.display = 'none';
+
+    // Show the restart button
+    document.getElementById('restartBtn').style.display = 'block';
+  }
+
+  // NEW: Function to reset the game
+  function restart() {
+    const msg = document.getElementById('message-board');
+    msg.innerHTML = "Catch the positive vibes with Halkawt! ✨";
+    msg.style.transform = "scale(1)";
+    msg.style.color = "#ff4d79";
+
+    // Hide the restart button
+    document.getElementById('restartBtn').style.display = 'none';
+
+    // Reset the buttons back to their original spots
+    setupButtons();
+  }
+</script>
+
+</body>
+</html>
